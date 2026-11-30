@@ -124,6 +124,8 @@ fun HomeContent(
     onNoteDone: (Note) -> Unit,
     onOpenCapture: () -> Unit,
     onLiveOpen: (LiveItem) -> Unit,
+    clean: Boolean = false,
+    onToggleClean: () -> Unit = {},
 ) {
     val focusOn = focusSinceMillis != 0L
     val pagerState = rememberPagerState(pageCount = { CAROUSEL_PAGES })
@@ -153,10 +155,11 @@ fun HomeContent(
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.End) {
+                CleanButton(hidden = clean, onClick = onToggleClean, modifier = Modifier.graphicsLayer { alpha = if (clean) 0.6f else 1f })
                 GearButton(onClick = onOpenSettings)
             }
             // Ilha dinâmica: some na home calma (noite) para não puxar o olhar.
-            if (!night) LivePill(items = live, active = active, onOpen = onLiveOpen)
+            if (!night && !clean) LivePill(items = live, active = active, onOpen = onLiveOpen)
             HomeCarousel(
                 nowMillis = nowMillis,
                 clockStyle = clockStyle,
@@ -195,7 +198,9 @@ fun HomeContent(
                         },
                     ),
             ) {
-                if (VoidColors.isRotina) {
+                if (clean) {
+                    // Só o carrossel: o resto da home some para o papel de parede aparecer.
+                } else if (VoidColors.isRotina) {
                     RotinaHomeBody(
                         stats = stats,
                         notifications = notifications,
@@ -294,23 +299,25 @@ fun HomeContent(
                 }
 
                 // Espaço para a pílula de busca e o botão redondo não cobrirem o último favorito.
-                Spacer(Modifier.height(88.dp))
+                if (!clean) Spacer(Modifier.height(88.dp))
             }
         }
 
-        SearchPill(
-            onClick = onOpenSearch,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(24.dp),
-        )
+        if (!clean) {
+            SearchPill(
+                onClick = onOpenSearch,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(24.dp),
+            )
 
-        DrawerButton(
-            onClick = onOpenDrawer,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(24.dp),
-        )
+            DrawerButton(
+                onClick = onOpenDrawer,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(24.dp),
+            )
+        }
     }
 }
 

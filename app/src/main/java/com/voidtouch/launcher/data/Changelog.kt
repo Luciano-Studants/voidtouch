@@ -10,6 +10,13 @@ data class ReleaseNote(val version: String, val items: List<String>)
 object Changelog {
     val all: List<ReleaseNote> = listOf(
         ReleaseNote(
+            "0.55.0",
+            listOf(
+                "Novo botão de olho no topo da home, ao lado da engrenagem: oculta notificações, status, favoritos, busca e o botão da lista, deixando só o carrossel para destacar o papel de parede. Toque de novo no olho para voltar.",
+                "Também dá para escolher \"ocultar a home\" como ação de um gesto, em Ajustes > gestos.",
+            ),
+        ),
+        ReleaseNote(
             "0.54.3",
             listOf(
                 "O título do mês na agenda agora é só \"novembro de 2026\": com fonte grande ou tela estreita o texto antigo ainda era cortado (achado pelas novas capturas de tela do CI).",

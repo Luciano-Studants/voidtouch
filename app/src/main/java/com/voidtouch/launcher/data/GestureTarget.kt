@@ -8,6 +8,7 @@ enum class QuickAction(val id: String, val label: String) {
     Drawer("drawer", "lista de apps"),
     Focus("focus", "ligar ou desligar o foco"),
     HighVis("highvis", "alta visibilidade (sol forte)"),
+    Clean("clean", "ocultar a home (só o carrossel)"),
     Capture("capture", "anotação rápida"),
     Optimize("optimize", "otimizar o celular"),
     Health("health", "saúde do aparelho"),

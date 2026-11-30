@@ -207,6 +207,7 @@ class MainActivity : ComponentActivity() {
     private val lightSensor: android.hardware.Sensor? by lazy {
         runCatching { getSystemService(android.hardware.SensorManager::class.java).getDefaultSensor(android.hardware.Sensor.TYPE_LIGHT) }.getOrNull()
     }
+    private var cleanHome by mutableStateOf(false)
     private var pauseOn by mutableStateOf(false)
     private var pausePending by mutableStateOf<AppEntry?>(null)
     private var dailyOpens = DailyOpens.empty("")
@@ -541,6 +542,7 @@ class MainActivity : ComponentActivity() {
                         action == QuickAction.Drawer -> { focusSearch = false; nav.open(Screen.Drawer) }
                         action == QuickAction.Focus -> toggleFocus()
                         action == QuickAction.HighVis -> toggleHighVis()
+                        action == QuickAction.Clean -> cleanHome = !cleanHome
                         action == QuickAction.Capture -> nav.open(Screen.Capture)
                         action == QuickAction.Usage -> nav.open(Screen.Usage)
                         action == QuickAction.Optimize -> nav.open(Screen.Optimize)
@@ -987,6 +989,7 @@ class MainActivity : ComponentActivity() {
                                         QuickAction.Drawer -> Unit
                                         QuickAction.Focus -> toggleFocus()
                                         QuickAction.HighVis -> toggleHighVis()
+                                        QuickAction.Clean -> cleanHome = !cleanHome
                                         QuickAction.Capture -> { nav.close(Screen.Drawer); nav.open(Screen.Capture) }
                                         QuickAction.Usage -> { nav.close(Screen.Drawer); nav.open(Screen.Usage) }
                                         QuickAction.Optimize -> { nav.close(Screen.Drawer); nav.open(Screen.Optimize) }
@@ -1010,6 +1013,8 @@ class MainActivity : ComponentActivity() {
                             onOpenCapture = { nav.open(Screen.Capture) },
                             live = NotificationHub.live.filter { it.kind == LiveKind.Call || !HomeRules.notificationHidden(it.packageName, focusApps, focusOn) },
                             onLiveOpen = { runCatching { it.intent?.send() } },
+                            clean = cleanHome,
+                            onToggleClean = { cleanHome = !cleanHome },
                             notificationsEnabled = notifAccess,
                             onNotificationClick = { openNotification(it) },
                             onNotificationDismiss = { NotificationHub.dismiss(it.key) },

@@ -144,3 +144,33 @@ fun GearButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** Olho: oculta tudo na home e deixa só o carrossel, para destacar o papel de parede. */
+@Composable
+fun CleanButton(hidden: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
+    ) {
+        Canvas(modifier = Modifier.size(24.dp)) {
+            val c = center
+            val w = 10.dp.toPx()
+            val h = 5.5.dp.toPx()
+            val path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(c.x - w, c.y)
+                quadraticBezierTo(c.x, c.y - h * 2, c.x + w, c.y)
+                quadraticBezierTo(c.x, c.y + h * 2, c.x - w, c.y)
+                close()
+            }
+            drawPath(path, VoidColors.Text, style = Stroke(width = 1.6.dp.toPx()))
+            if (hidden) {
+                drawCircle(VoidColors.Text, 2.dp.toPx(), c)
+            } else {
+                drawCircle(VoidColors.Text, 2.6.dp.toPx(), c, style = Stroke(width = 1.4.dp.toPx()))
+            }
+        }
+    }
+}
