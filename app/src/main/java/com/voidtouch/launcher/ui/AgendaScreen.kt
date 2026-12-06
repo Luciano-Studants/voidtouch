@@ -61,7 +61,7 @@ fun AgendaScreen(
     nowMillis: Long,
     onOpenCalendar: (Long) -> Unit,
     onClose: () -> Unit,
-    load: (YearMonth, ZoneId) -> List<AgendaItem>? = null,
+    load: ((YearMonth, ZoneId) -> List<AgendaItem>)? = null,
 ) {
     val context = LocalContext.current.applicationContext
     val zone = ZoneId.systemDefault()

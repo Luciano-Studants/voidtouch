@@ -10,6 +10,12 @@ data class ReleaseNote(val version: String, val items: List<String>)
 object Changelog {
     val all: List<ReleaseNote> = listOf(
         ReleaseNote(
+            "0.56.1",
+            listOf(
+                "Interno: a tela cheia da agenda passou a poder ser capturada pelo CI para conferir o layout.",
+            ),
+        ),
+        ReleaseNote(
             "0.56.0",
             listOf(
                 "A agenda ganhou tela cheia: toque na página da agenda do carrossel para ver o mês com uma barra em cada dia por compromisso, hoje marcado, o dia escolhido com moldura e, embaixo, a lista dele (com \"agora\" no compromisso em andamento). Setas trocam de mês; toque em um compromisso para abri-lo no calendário; deslize para baixo para voltar.",
