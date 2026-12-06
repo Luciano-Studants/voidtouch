@@ -57,7 +57,12 @@ private val HourFmt: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
  * marcado, o dia escolhido com moldura e, embaixo, a lista dos compromissos desse dia.
  */
 @Composable
-fun AgendaScreen(nowMillis: Long, onOpenCalendar: (Long) -> Unit, onClose: () -> Unit) {
+fun AgendaScreen(
+    nowMillis: Long,
+    onOpenCalendar: (Long) -> Unit,
+    onClose: () -> Unit,
+    load: (YearMonth, ZoneId) -> List<AgendaItem>? = null,
+) {
     val context = LocalContext.current.applicationContext
     val zone = ZoneId.systemDefault()
     val today = Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate()
@@ -65,7 +70,7 @@ fun AgendaScreen(nowMillis: Long, onOpenCalendar: (Long) -> Unit, onClose: () ->
     var selected by remember { mutableStateOf(today) }
 
     val items by produceState<List<AgendaItem>>(emptyList(), month) {
-        value = withContext(Dispatchers.IO) { Agenda.readMonth(context, month, zone) }
+        value = withContext(Dispatchers.IO) { load?.invoke(month, zone) ?: Agenda.readMonth(context, month, zone) }
     }
     val byDay = remember(items, month) { EventDays.byDay(items, month, zone) }
     val weeks = remember(month) { MonthGrid.weeks(month) }

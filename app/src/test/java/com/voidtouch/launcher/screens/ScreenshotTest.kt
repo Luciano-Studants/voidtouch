@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.voidtouch.launcher.data.Design
 import com.voidtouch.launcher.notify.NoteItem
+import com.voidtouch.launcher.ui.AgendaScreen
+import com.voidtouch.launcher.data.AgendaItem
 import com.voidtouch.launcher.ui.MonthPage
 import com.voidtouch.launcher.ui.NotificationsPanel
 import com.voidtouch.launcher.ui.PauseScreen
@@ -84,5 +86,25 @@ class ScreenshotTest {
 
     @Test fun pausa() = shot("pausa", Design.Void, false, 1f, 360) {
         Box(Modifier.fillMaxSize()) { PauseScreen("TikTok", "você abriu 4 vezes hoje", {}, {}) }
+    }
+
+    @Test fun agendaTelaCheia() {
+        val zone = java.time.ZoneId.of("America/Belem")
+        fun ms(d: Int, h: Int) = java.time.LocalDate.of(2026, 12, d).atTime(h, 0).atZone(zone).toInstant().toEpochMilli()
+        val items = buildList {
+            for (d in listOf(7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 21, 22, 23, 24, 25, 28, 29, 30, 31)) add(AgendaItem("Estudo", ms(d, 14), ms(d, 15), false))
+            add(AgendaItem("Faculdade", ms(18, 19), ms(18, 21), false))
+            add(AgendaItem("Natal", ms(25, 0), ms(25, 23), false))
+        }
+        VoidColors.design = Design.Void
+        VoidColors.highVis = false
+        rule.setContent {
+            Box(Modifier.fillMaxSize().background(Color.Black)) {
+                AgendaScreen(nowMillis = ms(7, 14) + 600_000L, onOpenCalendar = {}, onClose = {}, load = { _, _ -> items })
+            }
+        }
+        rule.waitForIdle()
+        File("build/screens").mkdirs()
+        rule.onRoot().captureRoboImage("build/screens/agenda-cheia.png")
     }
 }
