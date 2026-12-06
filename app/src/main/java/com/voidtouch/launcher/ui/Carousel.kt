@@ -59,6 +59,8 @@ import com.voidtouch.launcher.notify.MediaInfo
 import kotlinx.coroutines.delay
 import com.voidtouch.launcher.data.Agenda
 import com.voidtouch.launcher.data.AgendaItem
+import com.voidtouch.launcher.data.CarouselPage
+import com.voidtouch.launcher.data.CarouselPages
 import com.voidtouch.launcher.data.ClockStyle
 import com.voidtouch.launcher.data.MonthGrid
 import com.voidtouch.launcher.notify.NotificationHub
@@ -71,7 +73,6 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /** Quantas páginas o carrossel tem: hora, dia da semana, música e agenda. */
-const val CAROUSEL_PAGES = 4
 
 private val PtBr: Locale = Locale.forLanguageTag("pt-BR")
 private val MonthFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("MMMM", PtBr)
@@ -138,6 +139,8 @@ fun HomeCarousel(
         )
     }
     val haptic = LocalHapticFeedback.current
+    // A página de música só aparece enquanto algo está tocando.
+    val pages = CarouselPages.visible(notificationsEnabled && NotificationHub.media != null)
 
     Column(modifier = modifier.fillMaxWidth()) {
         HorizontalPager(
@@ -159,15 +162,15 @@ fun HomeCarousel(
                     )
                     .padding(horizontal = 24.dp),
             ) {
-                when (page) {
-                    0 -> TimePage(text, memory, onMemoryClick, onMemoryHide)
-                    1 -> DayPage(text)
-                    2 -> MusicPage(notificationsEnabled, onEnableNotifications, active)
-                    else -> AgendaPage(agenda, agendaEnabled, nowMillis, onEnableAgenda, onAgendaClick, eventDays)
+                when (pages.getOrElse(page) { CarouselPage.Agenda }) {
+                    CarouselPage.Time -> TimePage(text, memory, onMemoryClick, onMemoryHide)
+                    CarouselPage.Day -> DayPage(text)
+                    CarouselPage.Music -> MusicPage(notificationsEnabled, onEnableNotifications, active)
+                    CarouselPage.Agenda -> AgendaPage(agenda, agendaEnabled, nowMillis, onEnableAgenda, onAgendaClick, eventDays)
                 }
             }
         }
-        PagerDashes(count = CAROUSEL_PAGES, current = pagerState.currentPage)
+        PagerDashes(count = pages.size, current = pagerState.currentPage)
     }
 }
 

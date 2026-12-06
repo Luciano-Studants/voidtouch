@@ -10,6 +10,12 @@ data class ReleaseNote(val version: String, val items: List<String>)
 object Changelog {
     val all: List<ReleaseNote> = listOf(
         ReleaseNote(
+            "0.57.0",
+            listOf(
+                "A página do player de música do carrossel só aparece enquanto algo está tocando; sem música, ela some do fluxo (e dos traços de página). Ao tocar, volta entre \"hoje é\" e a agenda.",
+            ),
+        ),
+        ReleaseNote(
             "0.56.2",
             listOf(
                 "A página da agenda do carrossel agora mostra sempre o mês todo (com hoje marcado e um ponto nos dias com compromisso), mesmo quando há compromissos próximos. A lista completa fica na tela cheia, ao tocar na página.",

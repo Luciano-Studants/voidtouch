@@ -49,6 +49,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
+import com.voidtouch.launcher.data.CarouselPages
+import com.voidtouch.launcher.notify.NotificationHub
 import com.voidtouch.launcher.data.AgendaItem
 import com.voidtouch.launcher.data.AppEntry
 import com.voidtouch.launcher.data.ClockStyle
@@ -128,7 +130,7 @@ fun HomeContent(
     onToggleClean: () -> Unit = {},
 ) {
     val focusOn = focusSinceMillis != 0L
-    val pagerState = rememberPagerState(pageCount = { CAROUSEL_PAGES })
+    val pagerState = rememberPagerState(pageCount = { CarouselPages.visible(notificationsEnabled && NotificationHub.media != null).size })
     // Só rola se a tela for tão baixa que os favoritos não caibam nem no tamanho mínimo.
     val favoritesScroll = rememberScrollState()
     val haptic = LocalHapticFeedback.current
