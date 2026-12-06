@@ -275,32 +275,11 @@ private fun AgendaPage(
                 modifier = Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onEnable).padding(12.dp),
             )
         }
-        agenda.isEmpty() -> MonthPage(nowMillis, onOpen, eventDays)
-        else -> Column(modifier = Modifier.fillMaxSize().clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen), verticalArrangement = Arrangement.Center) {
-            Text("agenda", style = VoidType.Caption, color = VoidColors.TextDim)
-            Spacer(Modifier.height(6.dp))
-            val zone = ZoneId.systemDefault()
-            agenda.take(3).forEach { item ->
-                Column(modifier = Modifier.padding(vertical = 3.dp)) {
-                    Text(
-                        Agenda.label(item, nowMillis, zone),
-                        style = VoidType.Caption,
-                        color = VoidColors.TextDim,
-                    )
-                    Text(
-                        item.title,
-                        style = VoidType.App,
-                        color = VoidColors.Text,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
+        else -> MonthPage(nowMillis, onOpen, eventDays)
     }
 }
 
-/** Sem compromissos nos próximos dias, a agenda mostra o mês com o dia de hoje marcado. */
+/** A página da agenda mostra o mês todo, com hoje marcado e um ponto nos dias com compromisso. */
 @Composable
 internal fun MonthPage(nowMillis: Long, onOpen: () -> Unit, eventDays: Set<Int>) {
     val zone = ZoneId.systemDefault()
