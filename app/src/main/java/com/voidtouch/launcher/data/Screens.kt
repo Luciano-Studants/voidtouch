@@ -13,6 +13,7 @@ enum class Screen(val key: String) {
     Usage("usage"),
     Order("order"),
     Tips("tips"),
+    Agenda("agenda"),
 }
 
 /** Regras puras da navegação entre telas, separadas da interface para poderem ser testadas. */

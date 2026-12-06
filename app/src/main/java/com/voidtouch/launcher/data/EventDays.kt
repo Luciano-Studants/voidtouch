@@ -5,10 +5,11 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.time.ZoneOffset
 
-/** Dias de um mês que têm compromisso, para marcar um ponto na grade do mês. */
+/** Compromissos de um mês separados por dia, para as marcas da grade e a lista do dia. */
 object EventDays {
-    fun days(items: List<AgendaItem>, month: YearMonth, zone: ZoneId): Set<Int> {
-        val out = HashSet<Int>()
+    /** Dia do mês -> compromissos desse dia (dia inteiro primeiro, depois por horário). */
+    fun byDay(items: List<AgendaItem>, month: YearMonth, zone: ZoneId): Map<Int, List<AgendaItem>> {
+        val out = HashMap<Int, MutableList<AgendaItem>>()
         for (item in items) {
             // Eventos de dia inteiro vêm em UTC; os outros, no fuso do aparelho.
             val z = if (item.allDay) ZoneOffset.UTC else zone
@@ -17,10 +18,15 @@ object EventDays {
             val last = Instant.ofEpochMilli(maxOf(item.begin, item.end - 1)).atZone(z).toLocalDate()
             var d = first
             while (!d.isAfter(last)) {
-                if (YearMonth.from(d) == month) out += d.dayOfMonth
+                if (YearMonth.from(d) == month) out.getOrPut(d.dayOfMonth) { mutableListOf() } += item
                 d = d.plusDays(1)
             }
         }
-        return out
+        return out.mapValues { (_, list) -> list.sortedWith(compareByDescending<AgendaItem> { it.allDay }.thenBy { it.begin }) }
     }
+
+    fun days(items: List<AgendaItem>, month: YearMonth, zone: ZoneId): Set<Int> = byDay(items, month, zone).keys
+
+    /** O compromisso está acontecendo neste instante (dia inteiro não conta). */
+    fun isNow(item: AgendaItem, nowMillis: Long): Boolean = !item.allDay && nowMillis >= item.begin && nowMillis < item.end
 }

@@ -85,8 +85,13 @@ object Agenda {
             null,
             "${CalendarContract.Instances.BEGIN} ASC",
         )?.use { c ->
-            while (c.moveToNext() && items.size < 500) {
-                items += AgendaItem("", c.getLong(1), c.getLong(2), c.getInt(3) == 1)
+            while (c.moveToNext() && items.size < 1000) {
+                items += AgendaItem(
+                    c.getString(0)?.takeIf { it.isNotBlank() } ?: "(sem título)",
+                    c.getLong(1),
+                    c.getLong(2),
+                    c.getInt(3) == 1,
+                )
             }
         }
         items

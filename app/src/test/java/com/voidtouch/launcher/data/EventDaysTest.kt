@@ -41,3 +41,25 @@ class EventDaysTest {
         assertEquals(setOf(20), EventDays.days(listOf(e), nov, zone))
     }
 }
+
+class EventDaysByDayTest {
+    private val zone = ZoneId.of("America/Belem")
+    private val dec = YearMonth.of(2026, 12)
+    private fun ms(d: Int, h: Int) = LocalDate.of(2026, 12, d).atTime(h, 0).atZone(zone).toInstant().toEpochMilli()
+
+    @Test fun sortsAllDayFirstThenByTime() {
+        val late = AgendaItem("tarde", ms(7, 16), ms(7, 17), false)
+        val early = AgendaItem("cedo", ms(7, 9), ms(7, 10), false)
+        val b = LocalDate.of(2026, 12, 7).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()
+        val all = AgendaItem("dia", b, b + 24L * 3600_000L, true)
+        val list = EventDays.byDay(listOf(late, all, early), dec, zone).getValue(7)
+        assertEquals(listOf("dia", "cedo", "tarde"), list.map { it.title })
+    }
+
+    @Test fun isNowOnlyInsideTimedEvent() {
+        val e = AgendaItem("x", ms(7, 14), ms(7, 15), false)
+        assertEquals(true, EventDays.isNow(e, ms(7, 14)))
+        assertEquals(false, EventDays.isNow(e, ms(7, 15)))
+        assertEquals(false, EventDays.isNow(e.copy(allDay = true), ms(7, 14)))
+    }
+}

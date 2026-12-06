@@ -116,6 +116,7 @@ import com.voidtouch.launcher.ui.CaptureScreen
 import com.voidtouch.launcher.ui.DockScreen
 import com.voidtouch.launcher.ui.PermissionsScreen
 import com.voidtouch.launcher.ui.UsageScreen
+import com.voidtouch.launcher.ui.AgendaScreen
 import com.voidtouch.launcher.ui.ReadLaterScreen
 import com.voidtouch.launcher.ui.ChangelogScreen
 import com.voidtouch.launcher.data.Changelog
@@ -704,6 +705,8 @@ class MainActivity : ComponentActivity() {
                         TipsScreen(onClose = { nav.close(Screen.Tips) })
                     } else if (current == "changelog") {
                         ChangelogScreen(title = changelogTitle, notes = changelog ?: lastNotes, onClose = { changelog = null })
+                    } else if (current == "agenda") {
+                        AgendaScreen(nowMillis = nowMillis, onOpenCalendar = { openCalendar(it) }, onClose = { nav.close(Screen.Agenda) })
                     } else if (current == "usage") {
                         UsageScreen(refreshKey = refreshKey, onClose = { nav.close(Screen.Usage) })
                     } else if (current == "capture") {
@@ -1038,7 +1041,7 @@ class MainActivity : ComponentActivity() {
                             eventDays = eventDays,
                             agendaEnabled = calendarAccess,
                             onEnableAgenda = { runCatching { calendarPermission.launch(android.Manifest.permission.READ_CALENDAR) } },
-                            onAgendaClick = { openCalendar(nowMillis) },
+                            onAgendaClick = { nav.open(Screen.Agenda) },
                             memory = if (night) null else memory,
                             night = night,
                             onMemoryClick = {
